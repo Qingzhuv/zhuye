@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关于我 - 拉师傅的主页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", "Arial", sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      min-height: 100vh;
+      perspective: 1000px;
+    }
+
+    /* ===== 加载动画 ===== */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
+    }
+    .loader.hidden { opacity: 0; visibility: hidden; }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== 顶部导航 ===== */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 18px 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transform: translateY(-100%);
+      animation: slideDown 1s ease forwards 1.2s;
+    }
+    @keyframes slideDown { to { transform: translateY(0); } }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .logo { font-size: 24px; font-weight: bold; color: white; text-decoration: none; }
+    nav ul { display: flex; list-style: none; gap: 30px; }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+    nav a:hover { color: #00b4d8; }
+
+    /* ===== 主体内容 ===== */
+    main {
+      transform-style: preserve-3d;
+      transform: translateZ(-200px) scale(1.1);
+      opacity: 0;
+      animation: cameraIn 1.5s cubic-bezier(0.55, 0, 0.1, 1) forwards 0.8s;
+    }
+    @keyframes cameraIn {
+      to { transform: translateZ(0) scale(1); opacity: 1; }
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 120px 20px 60px;
+    }
+
+    .about-hero {
+      text-align: center;
+      margin-bottom: 100px;
+      transform: translateY(40px);
+      opacity: 0;
+      transition: all 1.2s ease;
+    }
+    .about-hero.visible { transform: translateY(0); opacity: 1; }
+
+    .about-hero h1 {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      background: linear-gradient(45deg, #00b4d8, #90e0ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .about-hero p {
+      font-size: 1.3rem;
+      max-width: 600px;
+      margin: 0 auto;
+      opacity: 0.85;
+      line-height: 1.7;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 40px;
+    }
+
+    .about-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transform: translateY(50px) scale(0.98);
+      opacity: 0;
+      transition: all 1s ease;
+    }
+    .about-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .about-card h3 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #00b4d8;
+    }
+    .about-card p { line-height: 1.6; opacity: 0.9; }
+
+    /* ===== 备案信息（统一风格，无气泡） ===== */
+    .icp-info {
+      position: fixed;
+      bottom: 14px;
+      right: 20px;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 11px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+      z-index: 10;
+      opacity: 0;
+      animation: fadeIn 1.8s ease forwards 2.8s; /* 延迟淡入 */
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .icp-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.55);
+      transition: all 0.3s ease;
+    }
+    .icp-link:hover {
+      color: #fff;
+      text-shadow: 0 0 5px #00b4d8;
+    }
+
+    .icp-logo, .police-logo {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      opacity: 0.9;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 加载动画 -->
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Lashifu</a>
+      <nav>
+        <ul>
+          <li><a href="index.html">首页</a></li>
+          <li><a href="about.html" style="color: #00b4d8">关于</a></li>
+          <li><a href="contact.html">联系</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体内容 -->
+  <main>
+    <div class="container">
+      <div class="about-hero">
+        <h1>关于我</h1>
+        <p>热爱创造，追求卓越，用技术改变世界。</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>我的故事</h3>
+          <p>从对技术的热爱开始，我踏上了编程的旅程。每一行代码都是我对世界的理解，每一个项目都是我对美好的追求。</p>
+        </div>
+        <div class="about-card">
+          <h3>我的理念</h3>
+          <p>相信技术的力量可以改变生活，坚持简洁优雅的设计，追求极致的用户体验。</p>
+        </div>
+        <div class="about-card">
+          <h3>我的目标</h3>
+          <p>不断学习新技术，创造有价值的产品，用代码让世界变得更美好。</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 备案信息 -->
+  <div class="icp-info">
+    <a href="https://beian.miit.gov.cn/" target="_blank" class="icp-link">
+      <img src="https://i1.cnmnmsl.ink/u/2025/10/24/image.png" alt="ICP备案" class="icp-logo" />
+      晋ICP备2024035331号
+    </a>
+    <a href="https://beian.mps.gov.cn/#/query/webSearch?code=14010902001783" target="_blank" class="icp-link">
+      <img src="https://i1.cnmnmsl.ink/beian.png" alt="公安备案" class="police-logo" />
+      晋公网安备14010902001783号
+    </a>
+  </div>
+
+  <script>
+    // 页面加载动画
+    window.addEventListener("load", () => {
+      const loader = document.getElementById("loader");
+      setTimeout(() => loader.classList.add("hidden"), 800);
+    });
+
+    // 滚动淡入动画
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll(".about-card, .about-hero").forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>

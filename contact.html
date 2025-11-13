@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>联系我 - 拉师傅的主页</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", "Arial", sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      min-height: 100vh;
+      background-attachment: fixed;
+      transition: background-position 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 加载动画 */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: #0a0a0a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
+    }
+    .loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #00b4d8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 顶部导航 */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 16px 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transform: translateY(-100%);
+      animation: slideDown 1s ease forwards 1.2s;
+    }
+    @keyframes slideDown { to { transform: translateY(0); } }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #00b4d8;
+    }
+
+    /* 主体 */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 20px 80px;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: fadeInUp 1.2s ease forwards 0.8s;
+    }
+    @keyframes fadeInUp {
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* 联系卡片 */
+    .contact-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: clamp(40px, 5vw, 80px);
+      width: clamp(280px, 70vw, 800px);
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+      transform: translateY(40px);
+      opacity: 0;
+      transition: all 1.2s ease;
+    }
+
+    .contact-card.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .contact-card h1 {
+      font-size: clamp(2.2rem, 4vw, 3.6rem);
+      margin-bottom: 24px;
+      background: linear-gradient(45deg, #00b4d8, #90e0ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+    }
+
+    .contact-card p {
+      font-size: clamp(1rem, 1.4vw, 1.3rem);
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 30px;
+      line-height: 1.7;
+    }
+
+    .contact-email {
+      font-size: clamp(1rem, 1.6vw, 1.3rem);
+      font-weight: 600;
+      color: #00b4d8;
+      text-decoration: none;
+      padding: clamp(10px, 1.4vw, 14px) clamp(22px, 2vw, 36px);
+      border: 1px solid #00b4d8;
+      border-radius: 10px;
+      display: inline-block;
+      transition: all 0.3s ease;
+    }
+
+    .contact-email:hover {
+      background: #00b4d8;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(0, 180, 216, 0.6);
+    }
+
+    /* 备案信息 */
+    .icp-info {
+      position: fixed;
+      bottom: 14px;
+      right: 20px;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 11px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+      z-index: 10;
+      opacity: 0;
+      animation: fadeIn 1.8s ease forwards 2.8s;
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .icp-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.55);
+      transition: all 0.3s ease;
+    }
+    .icp-link:hover {
+      color: #fff;
+      text-shadow: 0 0 5px #00b4d8;
+    }
+
+    .icp-logo, .police-logo {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      opacity: 0.9;
+      object-fit: cover;
+    }
+
+    @media (max-width: 600px) {
+      .contact-card {
+        padding: 40px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 加载动画 -->
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Lashifu</a>
+      <nav>
+        <ul>
+          <li><a href="index.html">首页</a></li>
+          <li><a href="about.html">关于</a></li>
+          <li><a href="contact.html" style="color:#00b4d8">联系</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体内容 -->
+  <main>
+    <div class="contact-card">
+      <h1>联系我</h1>
+      <p>请通过以下邮箱与我联系：</p>
+      <a href="mailto:qingzhu@cnmnmsl.ink" class="contact-email">qingzhu@cnmnmsl.ink</a>
+    </div>
+  </main>
+
+  <!-- 备案信息 -->
+  <div class="icp-info">
+    <a href="https://beian.miit.gov.cn/" target="_blank" class="icp-link">
+      <img src="https://i1.cnmnmsl.ink/u/2025/10/24/image.png" alt="ICP备案" class="icp-logo" />
+      晋ICP备2024035331号
+    </a>
+    <a href="https://beian.mps.gov.cn/#/query/webSearch?code=14010902001783" target="_blank" class="icp-link">
+      <img src="https://i1.cnmnmsl.ink/beian.png" alt="公安备案" class="police-logo" />
+      晋公网安备14010902001783号
+    </a>
+  </div>
+
+  <script>
+    // 加载动画
+    window.addEventListener("load", () => {
+      const loader = document.getElementById("loader");
+      setTimeout(() => loader.classList.add("hidden"), 800);
+    });
+
+    // 滚动动画
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.2 });
+    observer.observe(document.querySelector(".contact-card"));
+
+    // 背景视差
+    window.addEventListener("scroll", () => {
+      const scrollY = window.scrollY;
+      document.body.style.backgroundPositionY = `${scrollY * 0.3}px`;
+    });
+  </script>
+</body>
+</html>

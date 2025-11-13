@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拉师傅的主页</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", "Arial", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      color: white;
+      background: #000;
+    }
+
+    /* 加载动画 */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+    }
+    .loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* 背景 */
+    .background-container {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: brightness(0.8);
+      transform: scale(1.05);
+      animation: bgMove 30s ease-in-out infinite alternate;
+    }
+    @keyframes bgMove {
+      0% { transform: scale(1.05) translateY(0px); }
+      100% { transform: scale(1.1) translateY(-20px); }
+    }
+    .background-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+    }
+
+    /* 顶部导航 */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transform: translateY(-100%);
+      animation: slideDown 1s ease forwards 1.2s;
+    }
+    @keyframes slideDown {
+      to {
+        transform: translateY(0);
+      }
+    }
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 30px;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+    nav a:hover {
+      color: #00b4d8;
+    }
+
+    /* 主内容 */
+    main {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transform: translateY(20px);
+      opacity: 0;
+      animation: fadeUp 1.8s ease forwards 1.6s;
+    }
+    @keyframes fadeUp {
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .hero-text {
+      max-width: 600px;
+    }
+    .hero-text h1 {
+      font-size: 3.6rem;
+      margin-bottom: 20px;
+      font-weight: 300;
+      letter-spacing: 1px;
+      background: linear-gradient(45deg, #00b4d8, #90e0ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-text p {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      opacity: 0.9;
+      margin-bottom: 30px;
+    }
+    .cta-button {
+      display: inline-block;
+      padding: 14px 36px;
+      border: 2px solid white;
+      border-radius: 30px;
+      background: transparent;
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(4px);
+    }
+    .cta-button:hover {
+      background: white;
+      color: #000;
+      transform: scale(1.05);
+    }
+
+    /* 备案信息 */
+    footer {
+      position: fixed;
+      bottom: 12px;
+      right: 22px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      text-align: right;
+      z-index: 10;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 1.2s ease;
+      line-height: 1.4;
+    }
+    footer.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    footer a {
+      color: rgba(255, 255, 255, 0.55);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      margin-top: 3px;
+      transition: color 0.3s ease, opacity 0.3s ease;
+      opacity: 0.8;
+    }
+    footer a:hover {
+      color: #00b4d8;
+      opacity: 1;
+    }
+    footer img {
+      width: 13px;
+      height: 13px;
+      margin-right: 5px;
+      border-radius: 4px;
+      filter: drop-shadow(0 0 2px rgba(0,0,0,0.2));
+      opacity: 0.85;
+      transition: opacity 0.3s ease;
+    }
+    footer a:hover img {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- 加载动画 -->
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- 背景 -->
+  <div class="background-container" id="bingBackground">
+    <div class="background-overlay"></div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">Lashifu</a>
+      <nav>
+        <ul>
+          <li><a href="index.html">首页</a></li>
+          <li><a href="about.html">关于</a></li>
+          <li><a href="contact.html">联系</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体内容 -->
+  <main>
+    <div class="hero-text">
+      <h1>创造无限可能</h1>
+      <p>用代码编织梦想，用设计点亮生活。在这里，每一个想法都值得被实现，每一个创意都值得被看见。</p>
+      <a href="about.html" class="cta-button">探索更多</a>
+    </div>
+  </main>
+
+  <!-- 备案信息 -->
+  <footer id="icp">
+    <p>
+      <a href="https://beian.miit.gov.cn/" target="_blank">
+        <img src="https://i1.cnmnmsl.ink/u/2025/10/24/image.png" alt="ICP备案">晋ICP备2024035331号
+      </a>
+    </p>
+    <p>
+      <a href="https://beian.mps.gov.cn/#/query/webSearch?code=14010902001783" target="_blank">
+        <img src="https://i1.cnmnmsl.ink/beian.png" alt="公安备案">晋公网安备 14010902001783号
+      </a>
+    </p>
+  </footer>
+
+  <script>
+    // 页面加载动画
+    window.addEventListener("load", () => {
+      const loader = document.getElementById("loader");
+      setTimeout(() => loader.classList.add("hidden"), 800);
+
+      // 延迟显示备案
+      setTimeout(() => {
+        document.getElementById("icp").classList.add("visible");
+      }, 3000);
+    });
+
+    // 设置背景图片
+    function setBackgroundImage() {
+      const imageUrl = "https://i1.cnmnmsl.ink/th.jpg";
+      const bg = document.getElementById("bingBackground");
+
+      const testImg = new Image();
+      testImg.onload = () => {
+        bg.style.backgroundImage = `url(${imageUrl})`;
+      };
+      testImg.onerror = () => {
+        bg.style.backgroundImage =
+          "linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)";
+      };
+      testImg.src = imageUrl;
+    }
+
+    setBackgroundImage();
+  </script>
+</body>
+</html>
